@@ -113,6 +113,9 @@ const KEY='yibenzhengjing-v1',app=document.getElementById('app');
 const fresh=()=>({v:'home',code:'',seat:-1,round:1,q:0,hist:{},pick:-1,said:[],names:[],from:'seat',here:[],claim:0,g:1});
 let s=fresh(),show=false,left=180,tick=0,msg='';
 const SIZE=6;
+// 每次改版都要加 1：手機打開或切回網頁時會比對，舊版自動換新（進度存在手機裡，不會不見）
+const VER=9;
+const upgrade=async()=>{try{const x=await(await fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'})).text(),v=+(x.match(/const VER=(\d+);/)||[])[1];if(v>VER&&new URLSearchParams(location.search).get('v')!==String(v))location.replace(location.pathname+'?v='+v+location.hash)}catch{}};
 const N=()=>+s.code[0];
 let nick='',pend='';try{nick=localStorage.getItem('yb-nick')||''}catch{}
 const setNick=x=>{nick=clean(x);try{localStorage.setItem('yb-nick',nick)}catch{}};
@@ -120,7 +123,7 @@ const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const clean=x=>[...String(x).replace(/[、\n\r]/g,'').trim()].slice(0,8).join('');
 const raw=i=>s.names[i]||NAMES[i],nm=i=>esc(raw(i));
 // 邀請訊息：名單一定放最後，加入時整段貼上即可解析
-const invite=()=>LIVE&&!failed?`來玩《一本正經》！打開連結、輸入名字就能加入：${location.href.split('#')[0]}#r${s.code} （房號 ${s.code}）`:`來玩《一本正經》！${/claude/.test(location.hostname)||!location.hostname?'':location.origin+location.pathname+' '}把這整段貼進遊戲的房號欄。房號 ${s.code} 名單：${[...Array(N()).keys()].map(raw).join('、')}`;
+const invite=()=>LIVE&&!failed?`來玩《一本正經》！打開連結、輸入名字就能加入：${location.origin+location.pathname}?v=${VER}#r${s.code} （房號 ${s.code}）`:`來玩《一本正經》！${/claude/.test(location.hostname)||!location.hostname?'':location.origin+location.pathname+' '}把這整段貼進遊戲的房號欄。房號 ${s.code} 名單：${[...Array(N()).keys()].map(raw).join('、')}`;
 const parse=x=>{const m=x.match(/房號\s*(6\d{4})(?!\d)/)||x.match(/^\s*(6\d{4})\s*$/);if(!m)return null;const l=x.split('名單：')[1];return{code:m[1],names:l?l.split('、').slice(0,+m[1][0]).map(clean):[]}};
 // g 是第幾局：重玩時加 1，身分、暗號和想想順序就會重抽；題號接著往下，不會重複
 const tag=()=>s.g>1?'g'+s.g:'';
@@ -179,7 +182,7 @@ const V={
 home:()=>`<div class="col">${POSTER}<div><h1>一本正經</h1><p>大家都說得頭頭是道，但只有一個人真的知道答案。</p></div>
 <div class="panel col"><label for="nick"><b>你的名字</b></label><input id="nick" maxlength="8" autocomplete="off" placeholder="最多 8 個字" value="${esc(nick)}"><p class="note" role="status">${msg}</p></div>
 <div class="panel col"><b>開新房間（六人局）</b><button class="go" data-a="make">開六人房</button></div>
-<div class="panel col"><label for="code"><b>朋友已經開房了？輸入房號，或貼上整段邀請</b></label><input id="code" value="${esc(pend)}" autocomplete="off" placeholder="房號或整段邀請"><button class="ink" data-a="join">加入</button></div>${RULES}</div>`,
+<div class="panel col"><label for="code"><b>朋友已經開房了？輸入房號，或貼上整段邀請</b></label><input id="code" value="${esc(pend)}" autocomplete="off" placeholder="房號或整段邀請"><button class="ink" data-a="join">加入</button></div>${RULES}<p class="note">版本 ${VER}・大家的版本要一樣</p></div>`,
 seat:()=>{const live=LIVE&&!failed,grid=seats([...Array(N()).keys()],'seat');return`<div class="col"><div class="panel col"><p>房號</p><p class="code">${s.code}</p><button class="ink" data-a="copy">${msg||(live?'複製邀請連結':'複製邀請')}</button></div>
 ${live?BOX+`<button class="go" data-a="start" ${s.seat<0?'disabled':''}>${s.seat<0?'正在幫你安排位子…':'人到齊了，開始'}</button><p class="note">到齊後，每個人都要在自己的手機按開始。</p><details class="panel"><summary>換角色或改名字</summary><div class="col"><p class="note">選空著的角色。</p>${grid}<button class="ink" data-a="names">改名字</button></div></details>`
 :`<h2>${nick?esc(nick)+'，':''}你要當誰？</h2><p>每人選一個不同的，選好就跟大家說一聲。</p>${grid}<button class="go" data-a="start" ${s.seat<0?'disabled':''}>大家都選好了，開始</button>${BOX}<button data-a="names">幫其他人填名字</button>`}<button data-a="quit">回首頁</button></div>`},
@@ -188,7 +191,7 @@ play:()=>{const d=deal(s.round),c=card(),me=s.seat;let b;
 if(me===d.t)b=`<div class="panel col"><h2>這輪你是想想</h2><p>請每位講者輪流解釋這個詞，再盡量追問。真話王只有一個。</p><div class="row"><span class="clock" id="clock">${clock()}</span><button class="ink" data-a="timer">${tick?'暫停':'開始計時'}</button></div></div>`;
 else if(!show)b=`<div class="panel col"><h2>這輪的想想是${nm(d.t)}</h2><p>先確定旁邊沒人偷看，再翻開你的身分。</p><button class="ink" data-a="flip">看我的身分</button></div>`;
 else b=`<div class="panel col"><h2>${me===d.h?'你是真話王':'你是唬爛客'}</h2>${me===d.h?`<p>真正的類別：<b>${c[1]}</b></p><p class="big">${c[2]}</p><p>用自己的話講，讓想想相信你。</p>`:`<p class="big">你不知道答案，掰一個吧。</p><p>從上面三個類別挑一個方向來掰，連你也不知道哪個是真的。盡量選和別人不同的，細節越具體越像真的。</p>`}<p>暗號：<b class="big">${W[d.w[me]]}</b><br>想辦法自然地說出這個詞。</p><button class="ink" data-a="flip">蓋起來</button></div>`;
-return head()+`<div class="col">${s.g>1&&s.round===1?`<b>第 ${s.g} 局開始，分數已歸零。</b>`:''}${termBox(c)}${b}<button class="go" data-a="vote">${me===d.t?'我要選人了':'想想要選人了'}</button><div class="panel col" id="who" aria-live="polite"></div><details class="panel"><summary>換題、改名字或對齊進度</summary><div class="col"><button class="ink" data-a="names">改名字</button><button class="ink" data-a="reseat">換角色</button><p class="note">有人知道答案就換題，每支手機都要按。</p><button class="ink" data-a="skip">換一題</button><p class="note">輪數或題號和別人不同時，在這裡調整。</p><div class="row"><button class="ink" data-a="r-">輪數 −</button><button class="ink" data-a="r+">輪數 ＋</button></div><div class="row"><button class="ink" data-a="q-">題號 −</button><button class="ink" data-a="q+">題號 ＋</button></div><button data-a="quit">離開房間</button></div></details>${again()}</div>`},
+return head()+`<div class="col">${s.g>1&&s.round===1?`<b>第 ${s.g} 局開始，分數已歸零。</b>`:''}${termBox(c)}${b}<button class="go" data-a="vote">${me===d.t?'我要選人了':'想想要選人了'}</button><div class="panel col" id="who" aria-live="polite"></div><details class="panel"><summary>換題、改名字或對齊進度</summary><div class="col"><button class="ink" data-a="names">改名字</button><button class="ink" data-a="reseat">換角色</button><p class="note">有人知道答案就換題，每支手機都要按。</p><button class="ink" data-a="skip">換一題</button><p class="note">輪數或題號和別人不同時，在這裡調整。</p><div class="row"><button class="ink" data-a="r-">輪數 −</button><button class="ink" data-a="r+">輪數 ＋</button></div><div class="row"><button class="ink" data-a="q-">題號 −</button><button class="ink" data-a="q+">題號 ＋</button></div><button data-a="quit">離開房間</button></div></details>${again()}<p class="note">版本 ${VER}・同一題時，每個人看到的三個類別都一樣</p></div>`},
 vote:()=>{const d=deal(s.round);return head()+`<div class="col">${termBox(card())}<h2>${s.seat===d.t?'誰是真話王？':'想想選了誰？'}</h2><p>${s.seat===d.t?'選好後大聲說出來。':'聽想想宣布，再點同一個人，分數才會一致。'}</p>${seats([...Array(N()).keys()].filter(i=>i!==d.t),'pick')}<button class="go" data-a="reveal" ${s.pick<0?'disabled':''}>揭曉答案</button><button data-a="back">再聽一下</button></div>`},
 result:()=>{const d=deal(s.round),c=card(),ok=s.pick===d.h,a=totals(),m=Math.max(1,...a),o=[...a.keys()].sort((x,y)=>a[y]-a[x]),lap=s.round%N()===0;
 return head()+`<div class="col">${termBox(c)}<div class="panel col"><h2>${ok?`猜對了，${nm(d.h)}說的是真話`:`被騙了，${nm(s.pick)}在唬爛`}</h2>${ok?'':`<p>真話王其實是${nm(d.h)}。</p>`}<p class="big">${c[2]}</p></div>
@@ -222,6 +225,7 @@ skip(){s.q++;show=false;draw(true)},
 'q-'(){s.q=Math.max(0,s.q-1);show=false;draw(true)},'q+'(){s.q++;show=false;draw(true)},
 quit(){s=fresh();try{location.hash=''}catch{}go('home')}};
 app.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(b)A[b.dataset.a](+b.dataset.i)});
+if(LIVE&&/^http/.test(location.protocol)){upgrade();document.addEventListener('visibilitychange',()=>{if(!document.hidden)upgrade()})}
 if(LIVE){addEventListener('pagehide',()=>beat(true));addEventListener('pageshow',()=>beat());document.addEventListener('visibilitychange',()=>{if(!document.hidden){beat();paint()}})}
 app.addEventListener('input',e=>{if(e.target.id==='nick')return setNick(e.target.value);if(e.target.id==='code'){pend=e.target.value;return}const i=e.target.dataset.n;if(i!==undefined){s.names[+i]=clean(e.target.value);save()}});
 app.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='code')A.join()});
