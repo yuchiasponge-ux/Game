@@ -142,7 +142,7 @@ const head=()=>`<div class="top"><span>房號 ${s.code}</span><span>第 ${s.roun
 const termBox=c=>`<div class="stage"><p class="term">${c[0]}</p><p class="cat">類別：${c[1]}</p></div>`;
 const clock=()=>`${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`;
 // 誰在房間：自架版透過公開 MQTT 伺服器互報到；只傳暱稱、角色、輪數、題號，不傳身分或答案
-const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
+const BROKERS=['wss://mqtt.eclipseprojects.io:443/mqtt','wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
 const LIVE=typeof window!=='undefined'&&!window.claude&&!/claude/.test(location.hostname);
 const newId=()=>Math.random().toString(36).slice(2,12);
 let me=newId();try{me=sessionStorage.getItem('yb-id')||me;sessionStorage.setItem('yb-id',me)}catch{}
