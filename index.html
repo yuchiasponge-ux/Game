@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>一本正經</title>
+<meta name="claude:search" content="一本正經是 6 人的中文吹牛派對遊戲。大家可以取名字，用自己的手機輸入同一組房號，輪流當想想，從一群講者中找出唯一知道冷知識答案的人。黃色舞台上有茶壺、仙人掌等物件角色。Party bluffing game, trivia, social deduction, 瞎掰, 唬爛.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&family=Noto+Serif+TC:wght@900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffca2b,#2b0d27);--ink:light-dark(#35102e,#fff0c9);--card:light-dark(#fffaf0,#451a3e);--hot:#e5325f;--stage:light-dark(#35102e,#170614)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+main{max-width:720px;margin:auto;padding:16px 16px 48px}
+h1,h2,p{margin:0}h1{font-size:52px;font-weight:900;line-height:1.05}h2{font-size:32px;font-weight:900;line-height:1.15}
+button,input{font:inherit;color:inherit}
+button{min-height:48px;border:0;border-radius:14px;padding:10px 20px;font-weight:700;background:var(--card);cursor:pointer}
+button.go{background:var(--hot);color:#fff;width:100%;font-size:19px;min-height:56px}
+button.ink{background:var(--ink);color:var(--bg)}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
+input{width:100%;min-height:56px;border:3px solid var(--ink);border-radius:14px;background:var(--card);padding:8px 16px;font-size:24px;font-weight:700}
+.col{display:grid;gap:16px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>button{flex:1}
+.panel{background:var(--card);border-radius:22px;padding:20px}
+.note{font-size:15px}
+.stage{background:var(--stage);border-radius:26px;overflow:hidden;color:#fff0c9}
+.stage svg{display:block;width:100%}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:700;margin-bottom:14px}
+.top svg{width:44px;height:44px}
+.term{font:900 clamp(38px,12vw,68px)/1.15 "Noto Serif TC","Songti TC",serif;text-align:center;padding:26px 14px 6px;text-wrap:balance}
+.cat{text-align:center;padding-bottom:24px}
+.seats{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.seats button{padding:8px 4px;border:4px solid transparent}
+.seats svg{width:68px;height:68px;display:block;margin:auto}
+.seats [aria-pressed=true]{border-color:var(--hot)}
+.big{font-size:24px;font-weight:900;line-height:1.4}
+.code{font-size:52px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+.score{display:grid;grid-template-columns:48px 5em 1fr 2em;gap:10px;align-items:center;font-weight:700}
+.score svg{width:44px;height:44px;display:block}.score b{text-align:right;font-size:22px}
+.bar{height:16px;border-radius:8px;background:var(--hot);min-width:3px}
+.hints{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0}.hints li{margin:0;padding:8px 16px;border-radius:12px;background:var(--bg);font-weight:700;font-size:19px}
+.who{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:10px}.who>*{display:grid;justify-items:center;align-content:start;text-align:center;line-height:1.35;padding:8px 4px;border-radius:14px;opacity:.5;font-weight:700;overflow-wrap:anywhere}.who svg{width:52px;height:52px}.who small{font-size:13px;font-weight:400}.who .on,.who [aria-pressed=true]{opacity:1;background:var(--bg)}
+.nick{display:grid;grid-template-columns:52px 1fr;gap:12px;align-items:center}.nick svg{width:52px;height:52px;display:block}.nick input{font-size:19px;min-height:48px;border-width:2px}.seats button,.score span{overflow-wrap:anywhere}
+ol{margin:0;padding-left:1.4em}li{margin:6px 0}summary{cursor:pointer;font-weight:700;min-height:44px;padding-top:8px}
+.clock{font-size:44px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+@keyframes bob{50%{transform:translateY(-6px)}}.bob{animation:bob 2.4s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><main id="app"></main>
+<script>{
+const NAMES=['茶壺','仙人掌','檯燈','鬧鐘','蘑菇','雨傘','汽水','饅頭','水桶'];
+const BODY=[
+'<path d="M74 48q22-4 18 14t-20 14" fill="none" stroke="#2a8c9c" stroke-width="7"/><path d="M24 58 6 42l-2 8 18 26z" fill="#2a8c9c"/><ellipse cx="50" cy="62" rx="31" ry="28" fill="#46b8c8"/><path d="M50 90a31 28 0 0 0 31-28q-8 20-31 28" fill="#2a8c9c"/><path d="M32 38q18-14 36 0z" fill="#2a8c9c"/><circle cx="50" cy="26" r="5" fill="#e5325f"/>',
+'<path d="M30 62H16V44M70 56h14V38" fill="none" stroke="#2f8f57" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><rect x="29" y="16" width="42" height="64" rx="21" fill="#4fb873"/><path d="M60 18q11 6 11 19v43H60z" fill="#2f8f57"/><path d="M26 76h48l-6 20H32z" fill="#d9683c"/><circle cx="50" cy="15" r="7" fill="#ff8fb0"/>',
+'<rect x="46" y="70" width="8" height="20" fill="#7a5a8c"/><ellipse cx="50" cy="91" rx="24" ry="6" fill="#7a5a8c"/><path d="M34 16h32l20 56H14z" fill="#ff9a3d"/><path d="M58 16h8l20 56H70z" fill="#dc7320"/>',
+'<circle cx="28" cy="22" r="12" fill="#b3224a"/><circle cx="72" cy="22" r="12" fill="#b3224a"/><path d="M30 84 22 95M70 84l8 11" stroke="#7a1833" stroke-width="7" stroke-linecap="round"/><circle cx="50" cy="56" r="36" fill="#ef5f80"/><circle cx="50" cy="56" r="28" fill="#fff4dd"/>',
+'<path d="M30 50h40l5 40q-25 10-50 0z" fill="#ffe9c9"/><path d="M8 50q4-40 42-40t42 40q-42 12-84 0" fill="#d8432f"/><circle cx="32" cy="30" r="6" fill="#fff"/><circle cx="58" cy="22" r="7" fill="#fff"/><circle cx="76" cy="38" r="5" fill="#fff"/>',
+'<path d="M50 60v28q0 8 9 8t8-8" fill="none" stroke="#5b3a1e" stroke-width="5"/><path d="M6 72q2-60 44-60t44 60q-11-9-22 0-11-9-22 0-11-9-22 0-11-9-22 0" fill="#6d7ff0"/><path d="M50 12q44 0 44 60-11-9-22 0 0-40-22-60" fill="#4a59c4"/>',
+'<path d="M56 24 66 2h12" fill="none" stroke="#e5325f" stroke-width="5"/><path d="M22 24h56l-7 70H29z" fill="#3bbf9c"/><path d="M66 24h12l-7 70h-9z" fill="#248c71"/><rect x="17" y="18" width="66" height="10" rx="5" fill="#fff4dd"/>',
+'<path d="M8 78q0-54 42-54t42 54q0 12-12 12H20Q8 90 8 78" fill="#fff4e2"/><path d="M92 78q0 12-12 12H20q50 0 60-46 12 14 12 34" fill="#e8cfa8"/><path d="M42 34q8-7 16 0" fill="none" stroke="#e8cfa8" stroke-width="4"/>',
+'<path d="M20 34Q50-14 80 34" fill="none" stroke="#8a93a8" stroke-width="5"/><path d="M14 32h72l-9 62H23z" fill="#5fa8e8"/><path d="M70 32h16l-9 62H64z" fill="#3a7fc0"/><ellipse cx="50" cy="32" rx="36" ry="7" fill="#cfe8ff"/>'];
+const FACE='<g fill="#2a0c24"><ellipse cx="40" cy="56" rx="4" ry="5.5"/><ellipse cx="60" cy="56" rx="4" ry="5.5"/></g><circle cx="41.500" cy="54" r="1.500" fill="#fff"/><circle cx="61.500" cy="54" r="1.500" fill="#fff"/><path d="M43 67q7 6 14 0" fill="none" stroke="#2a0c24" stroke-width="3" stroke-linecap="round"/>';
+const chr=i=>`<svg viewBox="0 0 100 100" aria-hidden="true">${BODY[i]}${FACE}</svg>`;
+const put=(i,x,y,w,d)=>`<svg x="${x}" y="${y}" width="${w}" height="${w}" viewBox="0 0 100 100" overflow="visible"><g class="bob" style="animation-delay:-${d}s">${BODY[i]}${FACE}</g></svg>`;
+const POSTER=`<div class="stage"><svg viewBox="0 0 680 370" role="img" aria-label="一群物件角色在舞台上發表演說"><path d="M340-40 90 370h500z" fill="#7a2d68"/><path d="M340-40 190 370h300z" fill="#a34582"/><path d="M0 0h120q-10 170-80 260L0 280zM680 0H560q10 170 80 260l40 20z" fill="#e5325f"/><path d="M40 0q0 170-40 230V0M85 0q0 150-55 265l-14 8Q70 130 62 0M640 0q0 170 40 230V0M595 0q0 150 55 265l14 8Q610 130 618 0" fill="#b01f47"/><path d="M0 290q340-50 680 0v80H0z" fill="#ff9a3d"/><path d="M0 318q340-44 680 0v52H0z" fill="#dc7320"/>${put(5,120,120,90,.3)}${put(2,205,85,95,1.1)}${put(7,390,95,95,.7)}${put(6,480,115,90,1.6)}${put(1,55,195,120,1.9)}${put(4,510,195,120,.5)}${put(0,265,90,150,.1)}<path d="M255 226h170l-16 134H271z" fill="#7b4320"/><path d="M392 226h33l-16 134h-28z" fill="#56290f"/><rect x="243" y="214" width="194" height="20" rx="6" fill="#a4602f"/><path d="M340 256c-14-8-28-8-40-3v46c12-5 26-5 40 3 14-8 28-8 40-3v-46c-12-5-26-5-40 3" fill="#fff4dd"/><path d="M340 256v46" stroke="#a4602f" stroke-width="3"/></svg></div>`;
+const Q=[
+['觱篥','樂器','古代的管樂器，用蘆葦做簧片、竹子做管身，聲音悲涼，從西域傳入中原。讀音「ㄅㄧˋ ㄌㄧˋ」。'],
+['氍毹','物品','毛織的地毯。以前演戲時常鋪在地上，後來也用來代稱舞台。讀音「ㄑㄩˊ ㄕㄨ」。'],
+['觳觫','詞語','因為害怕而發抖的樣子。讀音「ㄏㄨˊ ㄙㄨˋ」。'],
+['餖飣','詞語','堆疊在盤中擺好看的食品，後來比喻文章堆砌辭藻。讀音「ㄉㄡˋ ㄉㄧㄥˋ」。'],
+['蹀躞','詞語','小步走路的樣子；也指古代腰帶上用來掛小物的帶飾。讀音「ㄉㄧㄝˊ ㄒㄧㄝˋ」。'],
+['彳亍','詞語','慢慢走、走走停停的樣子。讀音「ㄔˋ ㄔㄨˋ」。'],
+['欸乃','詞語','形容搖船划槳的聲音。讀音「ㄞˇ ㄋㄞˇ」。'],
+['青蚨','詞語','傳說中母子分開後會飛回彼此身邊的蟲，後來成了錢的別名。'],
+['鴟吻','建築','傳統建築屋脊兩端的獸形裝飾，相傳可以避火。'],
+['黼黻','服飾','古代禮服上繡的華美花紋。讀音「ㄈㄨˇ ㄈㄨˊ」。'],
+['蒯緱','物品','用草繩纏繞的劍柄，形容劍的主人很窮。讀音「ㄎㄨㄞˇ ㄍㄡ」。'],
+['魯珀特之淚','科學','熔化的玻璃滴進冷水形成的水滴狀玻璃。頭部耐得住槌打，尾巴一折斷卻會整顆炸碎。'],
+['萊頓弗羅斯特現象','科學','水滴碰到極燙的鍋面時，底部生成一層蒸氣，讓水滴浮起來滾動而不會立刻蒸發。'],
+['姆潘巴現象','科學','在某些條件下，熱水似乎比冷水更快結冰的說法。以一位坦尚尼亞學生命名，至今仍有爭議。'],
+['本福特定律','數學','許多真實數據中，首位數字是 1 的比例約三成，遠高於其他數字。可用來協助偵測假帳。'],
+['史特魯普效應','心理','用藍色墨水寫「紅」字，要人說出墨水顏色時，反應會變慢。'],
+['蔡格尼克效應','心理','人對沒做完的事，往往比做完的事記得更清楚。'],
+['空想性錯視','心理','在雲朵、插座或汽車正面等隨機圖案中看見人臉的現象。'],
+['布里丹之驢','哲學','一頭驢站在兩堆一模一樣的草料中間，因為無法決定吃哪一堆而餓死的思想實驗。'],
+['眼鏡蛇效應','社會','解決問題的獎勵反而讓問題變嚴重。典故是懸賞捕蛇，結果有人開始養蛇領賞。'],
+['彼得原理','管理','組織裡的人會因表現好而一路升遷，直到升上自己無法勝任的位置。'],
+['高德溫法則','網路','網路討論拖得越長，有人拿納粹或希特勒來比喻的機率就越接近百分之百。'],
+['㺢㹢狓','動物','住在剛果雨林的長頸鹿近親，腿和臀部卻有像斑馬的條紋。讀音「ㄏㄨㄛˋ ㄐㄧㄚ ㄆㄧ」。'],
+['鴞鸚鵡','動物','紐西蘭特有的夜行性鸚鵡，體型圓胖，不會飛。'],
+['指猴','動物','馬達加斯加的夜行性狐猴，會敲樹幹聽聲音，再用細長的中指把蟲挖出來。'],
+['斑驢','動物','已滅絕的平原斑馬亞種，只有身體前半部條紋明顯，後半部是褐色。'],
+['鯨落','海洋','鯨魚死後沉到深海，屍體供養出一整個生態系的現象。'],
+['基維亞克','食物','格陵蘭傳統食物。把許多小海雀塞進海豹皮裡，封好後發酵數個月。'],
+['丹貝','食物','源自印尼，用黴菌把黃豆發酵並結成一整塊的食品。'],
+['帕芙洛娃','食物','外脆內軟的蛋白霜甜點，上面放鮮奶油和水果，以一位芭蕾舞者命名。'],
+['阿魏','香料','從植物根部取得的樹脂香料，生的時候很臭，熱油炒過後有類似蔥蒜的香氣。'],
+['格羅格','飲料','用蘭姆酒兌水調成的飲料，早年是英國海軍配給水手的。'],
+['特雷門琴','樂器','完全不用碰就能演奏的電子樂器，靠雙手和天線的距離控制音高與音量。'],
+['水琴窟','庭園','日本庭園的設計，在地下倒埋一個甕，水滴落下時會發出琴聲般的回音。'],
+['六分儀','工具','測量天體和地平線夾角的儀器，航海時用來推算自己的位置。'],
+['克萊因瓶','數學','一種沒有內外之分的封閉曲面，在三維空間裡做出來一定會穿過自己。'],
+['威士忌戰爭','歷史','加拿大與丹麥爭奪漢斯島，雙方輪流上島插旗，還留酒給對方。2022 年達成協議，平分該島。'],
+['鴯鶓戰爭','歷史','1932 年澳洲派軍人用機槍對付破壞農田的大鳥，結果成效很差，草草收場。'],
+['詹金斯的耳朵戰爭','歷史','1739 年英國與西班牙開打的戰爭，名稱來自一位聲稱被割掉耳朵的船長。'],
+['跳舞瘟疫','歷史','1518 年史特拉斯堡有許多人停不下來地跳舞，持續數週，原因至今沒有定論。'],
+['波士頓糖蜜災難','歷史','1919 年一座巨大的糖蜜儲存槽破裂，糖蜜形成大浪沖過街道，造成 21 人死亡。'],
+['倫敦啤酒洪水','歷史','1814 年一間釀酒廠的大桶爆裂，大量啤酒湧進街道，沖毀民宅。']];
+const W=['我阿嬤','星期三','三公分','潮濕','教育部','半夜','對面鄰居','有點鹹','國小課本','塑膠袋','南半球','不含稅','左邊那個','老師傅','微微發光','退休','捷運站','過敏','十七世紀','紀錄片','冰箱','順時針','考古隊','比較胖','橡皮筋','保存期限','雙胞胎','農曆','專利','打噴嚏'];
+// 唬爛客提示：每類三欄，每欄 8 個，同一輪每人每欄都不重複
+const HINT={
+word:['形容走路 形容表情 形容聲音 形容天氣 形容心情 形容食物 形容吵架 形容光線'.split(' '),'女生專用 罵人的話 官場用語 農家用語 情書裡常見 佛經翻譯 戲曲唱詞 商人行話'.split(' '),'下雨天 喝醉 剛睡醒 搬重物 很久沒見 排隊 偷吃東西 迷路'.split(' ')],
+thing:['木頭做的 銅做的 紙做的 陶土做的 動物皮做的 石頭做的 絲線編的 玻璃做的'.split(' '),'祭典 婚禮 廚房 船上 宮廷 寺廟 戰場 學堂'.split(' '),'會發出聲音 要兩個人用 只能用一次 用來趨吉避凶 代表身分 晚上才用 用來測量 送禮用的'.split(' ')],
+idea:['一場失敗的實驗 考試作弊 超市貨架 賭場 軍隊訓練 醫院排班 選舉民調 塞車'.split(' '),'人越多越明顯 溫度會影響 只發生一次 越努力越糟 和順序有關 和距離有關 和顏色有關 過一陣子就消失'.split(' '),'用人名命名 用地名命名 意外發現 學生發現的 被質疑過 拿來做廣告 小孩特別明顯 動物也會'.split(' ')],
+animal:['沙漠 深海 高山 沼澤 洞穴 極地 熱帶島嶼 河口'.split(' '),'會裝死 會變色 一夫一妻 只在晚上活動 會偷東西 叫聲像人 倒著走 一年只吃幾餐'.split(' '),'長舌頭 透明皮膚 大耳朵 厚鱗片 有毒的刺 三層眼皮 超長尾巴 會發光'.split(' ')],
+food:['南美洲 北歐 中東 東南亞 非洲 東歐 地中海 高原地區'.split(' '),'用煙燻 埋在土裡 放很久才能吃 趁熱吃 冰的 用葉子包 油炸 曬乾'.split(' '),'過年才吃 給產婦吃 窮人的食物 配酒 當藥用 士兵的口糧 味道很臭 顏色很怪'.split(' ')],
+history:['中世紀 大航海時代 工業革命 十九世紀末 兩次大戰之間 冷戰時期 文藝復興 古羅馬'.split(' '),'一場誤會 搶一塊地 食物出問題 國王發脾氣 天氣異常 翻譯錯誤 欠錢不還 一場婚禮'.split(' '),'只打了幾分鐘 沒有人受傷 持續好幾年 後來變成節日 報紙亂寫 動物也參與 最後賠錢了事 官方不承認'.split(' ')]};
+const KIND={詞語:'word',動物:'animal',海洋:'animal',食物:'food',香料:'food',飲料:'food',歷史:'history',科學:'idea',數學:'idea',心理:'idea',哲學:'idea',社會:'idea',管理:'idea',網路:'idea'};
+const hints=i=>{const d=deal(s.round),k=[...Array(N()).keys()].filter(x=>x!==d.t&&x!==d.h).indexOf(i);return HINT[KIND[card()[1]]||'thing'].map((c,j)=>c[shuf(8,s.code+tag()+'h'+s.round+'-'+s.q+'-'+j)[k]])};
+const rng=t=>{let h=2166136261;for(const c of t)h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h=h+0x6D2B79F5|0;let x=Math.imul(h^h>>>15,1|h);x=x+Math.imul(x^x>>>7,61|x)^x;return((x^x>>>14)>>>0)/4294967296}};
+const shuf=(n,t)=>{const a=[...Array(n).keys()],r=rng(t);for(let i=n-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const KEY='yibenzhengjing-v1',app=document.getElementById('app');
+const fresh=()=>({v:'home',code:'',seat:-1,round:1,q:0,hist:{},pick:-1,said:[],names:[],from:'seat',here:[],claim:0,g:1});
+let s=fresh(),show=false,left=180,tick=0,msg='';
+const SIZE=6;
+const N=()=>+s.code[0];
+let nick='',pend='';try{nick=localStorage.getItem('yb-nick')||''}catch{}
+const setNick=x=>{nick=clean(x);try{localStorage.setItem('yb-nick',nick)}catch{}};
+const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const clean=x=>[...String(x).replace(/[、\n\r]/g,'').trim()].slice(0,8).join('');
+const raw=i=>s.names[i]||NAMES[i],nm=i=>esc(raw(i));
+// 邀請訊息：名單一定放最後，加入時整段貼上即可解析
+const invite=()=>LIVE&&!failed?`來玩《一本正經》！打開連結、輸入名字就能加入：${location.href.split('#')[0]}#r${s.code} （房號 ${s.code}）`:`來玩《一本正經》！${/claude/.test(location.hostname)||!location.hostname?'':location.origin+location.pathname+' '}把這整段貼進遊戲的房號欄。房號 ${s.code} 名單：${[...Array(N()).keys()].map(raw).join('、')}`;
+const parse=x=>{const m=x.match(/房號\s*(6\d{4})(?!\d)/)||x.match(/^\s*(6\d{4})\s*$/);if(!m)return null;const l=x.split('名單：')[1];return{code:m[1],names:l?l.split('、').slice(0,+m[1][0]).map(clean):[]}};
+// g 是第幾局：重玩時加 1，身分、暗號和想想順序就會重抽；題號接著往下，不會重複
+const tag=()=>s.g>1?'g'+s.g:'';
+const deal=r=>{const n=N(),t=(Math.floor(rng(s.code+tag()+'start')()*n)+r-1)%n,o=[...Array(n).keys()].filter(i=>i!==t);return{t,h:o[Math.floor(rng(s.code+tag()+'r'+r)()*o.length)],w:shuf(W.length,s.code+tag()+'w'+r)}};
+const card=()=>Q[shuf(Q.length,s.code+'deck')[s.q%Q.length]];
+const totals=()=>{const a=Array(N()).fill(0);for(const r in s.hist){const d=deal(+r),x=s.hist[r];if(x.pick===d.h){a[d.t]+=2;a[d.h]+=2}else a[x.pick]+=3;x.said.forEach(i=>a[i]++)}return a};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}};
+const good=c=>/^6\d{4}$/.test(c);
+const seats=(ids,on)=>`<div class="seats">${ids.map(i=>`<button data-a="${on}" data-i="${i}" aria-pressed="${on==='seat'?s.seat===i:on==='pick'?s.pick===i:s.said.includes(i)}">${chr(i)}${nm(i)}</button>`).join('')}</div>`;
+const RULES=`<details class="panel"><summary>怎麼玩</summary><ol><li>剛好 6 人，每人一支手機，面對面或開語音都行。每個人先輸入自己的名字。一人開房，其他人用房號或邀請加入。</li><li>每人會有一個不同的角色。每輪換下一個人當「想想」。</li><li>其他人是講者，只有一位「真話王」看得到答案，其餘都是「唬爛客」，要現場掰一個解釋。唬爛客會拿到三個靈感提示，每人都不同。</li><li>想想聽完可以追問，最後指出誰是真話王。</li><li>每位講者都有一個暗號詞，自然地說出口就加 1 分。</li><li>想從頭來過，按「重新玩一局」，分數會歸零並換新題目。</li></ol><p class="note">猜對：想想和真話王各得 2 分。猜錯：被選中的唬爛客得 3 分。</p></details>`;
+const head=()=>`<div class="top"><span>房號 ${s.code}</span><span>第 ${s.round} 輪・第 ${s.q+1} 題</span>${chr(s.seat)}</div>`;
+const termBox=c=>`<div class="stage"><p class="term">${c[0]}</p><p class="cat">類別：${c[1]}</p></div>`;
+const clock=()=>`${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`;
+// 誰在房間：自架版透過公開 MQTT 伺服器互報到；只傳暱稱、角色、輪數、題號，不傳身分或答案
+const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
+const LIVE=typeof window!=='undefined'&&!window.claude&&!/claude/.test(location.hostname);
+const newId=()=>Math.random().toString(36).slice(2,12);
+let me=newId();try{me=sessionStorage.getItem('yb-id')||me;sessionStorage.setItem('yb-id',me)}catch{}
+let peers=new Map(),links=[],room='',lib=null,last='',beatT=0,failed=false;
+const online=()=>links.some(l=>l.connected);
+const topic=()=>'yibenzhengjing/v1/'+room;
+const ident=()=>JSON.stringify({id:me,seat:s.seat,name:nick||(s.seat<0?'':raw(s.seat)),r:s.round,q:s.q,j:s.claim,g:s.g}).slice(0,-1);
+// 坐下：同時把名字掛到那個角色；兩人撞位時，較晚坐下的人自動換位
+const sit=i=>{if(s.seat>=0&&s.names[s.seat]===nick)s.names[s.seat]='';s.seat=i;s.claim=Date.now();if(nick)s.names[i]=nick};
+const assign=()=>{if(s.seat>=0||s.v!=='seat'||!online())return;const used=new Set([...peers.values()].map(p=>p.seat)),i=[...Array(N()).keys()].find(x=>!used.has(x));if(i===undefined)return;
+if(s.round===1&&s.q===0)for(const p of peers.values())if(p.seat>=0&&p.r>=s.round){s.round=p.r;s.q=p.q}
+sit(i);draw()};
+const newGame=(g,q)=>{s.g=g;s.hist={};s.q=q;turn(1)};
+const beat=bye=>{if(!room||!links.length)return;const m=ident()+(bye?',"bye":true}':'}');last=m;links.forEach(l=>{if(l.connected)l.publish(topic(),m)})};
+const hear=(tp,buf)=>{if(tp!==topic()||buf.length>500)return;let m;try{m=JSON.parse(buf.toString())}catch{return}
+if(!m||typeof m.id!=='string'||m.id.length>12||m.id===me||!Number.isInteger(m.seat)||m.seat<-1||m.seat>=N()||!Number.isInteger(m.r)||!Number.isInteger(m.q)||m.r<1||m.q<0||!Number.isFinite(m.j)||!Number.isInteger(m.g)||m.g<1||m.g>999)return;
+if(m.bye){peers.delete(m.id);return paint()}
+const old=peers.get(m.id),isNew=!old;let ren=false;const nn=clean(m.name||'');if(isNew&&peers.size>=40)return;peers.set(m.id,{seat:m.seat,name:nn,r:m.r,q:m.q,at:Date.now()});if(old&&old.seat!==m.seat&&old.seat>=0&&old.seat!==s.seat&&s.names[old.seat]===old.name){s.names[old.seat]='';ren=true}
+if(m.seat>=0&&m.seat!==s.seat&&nn&&s.names[m.seat]!==nn){s.names[m.seat]=nn;ren=true}
+if(m.seat>=0&&m.seat===s.seat&&s.v==='seat'&&(m.j<s.claim||m.j===s.claim&&m.id<me)){s.names[s.seat]=nn;s.seat=-1;assign();if(s.seat<0)draw()}
+else if(ren&&s.v!=='names'&&s.v!=='home')draw();
+if(m.g>s.g&&!m.bye){newGame(m.g,m.q);if(s.v==='names')s.from=s.from==='seat'?'seat':'play';else if(s.v==='seat')draw();else go('play')}
+if(isNew||m.g<s.g||m.seat>=0&&m.seat===s.seat&&(!old||old.seat!==m.seat))beat();paint()};
+const leave=()=>{beat(true);links.forEach(l=>l.end());links=[];room='';peers=new Map();clearInterval(beatT)};
+const fail=()=>{failed=true;s.v==='seat'?draw():paint()};
+const connect=()=>{if(!LIVE||room===s.code)return;if(room)leave();if(!s.code)return;room=s.code;failed=false;const mine=room;
+lib=lib||new Promise((ok,no)=>{const e=document.createElement('script');e.src='https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js';e.onload=ok;e.onerror=()=>{lib=null;no()};document.head.append(e)});
+lib.then(()=>{if(room!==mine)return;links=BROKERS.map(u=>{const l=window.mqtt.connect(u,{clientId:'yb'+newId(),reconnectPeriod:4000,connectTimeout:8000});l.on('connect',()=>l.subscribe(topic(),()=>{const was=failed;failed=false;beat();if(was&&s.v==='seat')draw();paint();setTimeout(assign,1500)}));l.on('message',hear);l.on('close',paint);l.on('error',()=>{});return l});beatT=setInterval(()=>{beat();assign();paint()},5000)},()=>{if(room===mine)fail()});
+setTimeout(()=>{if(room===mine&&!online())fail()},9000)};
+const who=()=>{const n=N(),all=[...Array(n).keys()];
+if(!online()){if(LIVE&&!failed)return'<b>正在連線，看看誰到了…</b>';
+return`<b>點名：到了 ${s.here.length} / ${n} 人</b><p class="note">${LIVE?'目前連不上線，先手動點名。':'這個版本不能自動偵測誰加入。'}朋友說到了，就點一下他的角色。</p><div class="who">${all.map(i=>`<button data-a="here" data-i="${i}" aria-pressed="${s.here.includes(i)}">${chr(i)}<span>${nm(i)}</span><small>${s.here.includes(i)?'到了':'還沒到'}</small></button>`).join('')}</div>`}
+const now=Date.now(),L=[...peers.values()].map(p=>({...p,on:now-p.at<20000}));if(s.seat>=0)L.push({seat:s.seat,name:nick||raw(s.seat),r:s.round,q:s.q,on:true,me:true});
+const at=i=>L.filter(p=>p.seat===i),live=i=>at(i).filter(p=>p.on),dup=all.filter(i=>live(i).length>1),pickN=L.filter(p=>p.seat<0&&p.on).length+(s.seat<0?1:0);
+return`<b>已加入 ${all.filter(i=>live(i).length).length} / ${n} 人</b><div class="who">${all.map(i=>{const p=live(i)[0]||at(i)[0];return`<div class="${p&&p.on?'on':''}">${chr(i)}<span>${esc(p&&p.name||raw(i))}</span><small>${!p?'空位':!p.on?'離線或鎖屏':p.me?'你':s.v==='seat'?'已加入':p.r===s.round&&p.q===s.q?'同一題':`在第 ${p.r} 輪第 ${p.q+1} 題`}</small></div>`}).join('')}</div>${pickN?`<p class="note">${all.every(i=>at(i).length)?`房間滿了，有 ${pickN} 人沒有位子。這個遊戲固定 6 人玩。`:`${pickN} 人正在進房${s.seat<0?'（包含你）':''}。`}</p>`:''}${dup.map(i=>`<p><b>有 ${live(i).length} 個人都選了${nm(i)}，請其中一人換角色。</b></p>`).join('')}`};
+const paint=()=>{const e=document.getElementById('who');if(!e)return;const h=who();if(e._h!==h){e._h=h;e.innerHTML=h}};
+const BOX='<div class="panel col" id="who" aria-live="polite"></div>';
+let sure=false;
+const again=()=>sure?`<div class="panel col" role="alert"><b>確定要重新玩一局？</b><p>分數會歸零，題目和身分都會換新。${online()?'房間裡所有人會一起重來。':'每個人都要在自己的手機按一次。'}</p><button class="go" data-a="again">確定，重新開始</button><button class="ink" data-a="nope">取消</button></div>`:'<button class="ink" data-a="ask">重新玩一局</button>';
+const V={
+home:()=>`<div class="col">${POSTER}<div><h1>一本正經</h1><p>大家都說得頭頭是道，但只有一個人真的知道答案。</p></div>
+<div class="panel col"><label for="nick"><b>你的名字</b></label><input id="nick" maxlength="8" autocomplete="off" placeholder="最多 8 個字" value="${esc(nick)}"><p class="note" role="status">${msg}</p></div>
+<div class="panel col"><b>開新房間（六人局）</b><button class="go" data-a="make">開六人房</button></div>
+<div class="panel col"><label for="code"><b>朋友已經開房了？輸入房號，或貼上整段邀請</b></label><input id="code" value="${esc(pend)}" autocomplete="off" placeholder="房號或整段邀請"><button class="ink" data-a="join">加入</button></div>${RULES}</div>`,
+seat:()=>{const live=LIVE&&!failed,grid=seats([...Array(N()).keys()],'seat');return`<div class="col"><div class="panel col"><p>房號</p><p class="code">${s.code}</p><button class="ink" data-a="copy">${msg||(live?'複製邀請連結':'複製邀請')}</button></div>
+${live?BOX+`<button class="go" data-a="start" ${s.seat<0?'disabled':''}>${s.seat<0?'正在幫你安排位子…':'人到齊了，開始'}</button><p class="note">到齊後，每個人都要在自己的手機按開始。</p><details class="panel"><summary>換角色或改名字</summary><div class="col"><p class="note">選空著的角色。</p>${grid}<button class="ink" data-a="names">改名字</button></div></details>`
+:`<h2>${nick?esc(nick)+'，':''}你要當誰？</h2><p>每人選一個不同的，選好就跟大家說一聲。</p>${grid}<button class="go" data-a="start" ${s.seat<0?'disabled':''}>大家都選好了，開始</button>${BOX}<button data-a="names">幫其他人填名字</button>`}<button data-a="quit">回首頁</button></div>`},
+names:()=>online()?`<div class="col"><h2>改你的名字</h2><div class="panel col"><label for="nick"><b>你的名字</b></label><input id="nick" maxlength="8" autocomplete="off" value="${esc(nick)}"></div><button class="go" data-a="named">改好了</button></div>`:`<div class="col"><h2>幫大家取名字</h2><p>最多 8 個字，留白就用角色的名字。</p><div class="panel col">${[...Array(N()).keys()].map(i=>`<div class="nick">${chr(i)}<input id="n${i}" data-n="${i}" maxlength="8" autocomplete="off" aria-label="${NAMES[i]}的名字" placeholder="${NAMES[i]}" value="${esc(s.names[i]||'')}"></div>`).join('')}</div><button class="go" data-a="named">${s.from==='play'?'改好了，回到遊戲':'填好了'}</button><div class="panel col"><b>讓每支手機的名字一樣</b><p class="note">取好後複製邀請傳給大家。對方貼到首頁的房號欄；已經在房間裡的人，貼到下面這格。</p><button class="ink" data-a="copy">${msg==='已複製'?msg:'複製邀請'}</button><label for="paste"><b>貼上別人的邀請</b></label><input id="paste" autocomplete="off" placeholder="整段貼上"><button class="ink" data-a="load">套用名字</button><p class="note" role="status">${msg==='已複製'?'':msg}</p></div></div>`,
+play:()=>{const d=deal(s.round),c=card(),me=s.seat;let b;
+if(me===d.t)b=`<div class="panel col"><h2>這輪你是想想</h2><p>請每位講者輪流解釋這個詞，再盡量追問。真話王只有一個。</p><div class="row"><span class="clock" id="clock">${clock()}</span><button class="ink" data-a="timer">${tick?'暫停':'開始計時'}</button></div></div>`;
+else if(!show)b=`<div class="panel col"><h2>這輪的想想是${nm(d.t)}</h2><p>先確定旁邊沒人偷看，再翻開你的身分。</p><button class="ink" data-a="flip">看我的身分</button></div>`;
+else b=`<div class="panel col"><h2>${me===d.h?'你是真話王':'你是唬爛客'}</h2>${me===d.h?`<p class="big">${c[2]}</p><p>用自己的話講，讓想想相信你。</p>`:`<p class="big">你不知道答案，掰一個吧。</p><p>給你三個靈感，挑一個來用，或全部串起來。每個唬爛客拿到的都不同。</p><ul class="hints">${hints(me).map(h=>`<li>${h}</li>`).join('')}</ul>`}<p>暗號：<b class="big">${W[d.w[me]]}</b><br>想辦法自然地說出這個詞。</p><button class="ink" data-a="flip">蓋起來</button></div>`;
+return head()+`<div class="col">${s.g>1&&s.round===1?`<b>第 ${s.g} 局開始，分數已歸零。</b>`:''}${termBox(c)}${b}<button class="go" data-a="vote">${me===d.t?'我要選人了':'想想要選人了'}</button><div class="panel col" id="who" aria-live="polite"></div><details class="panel"><summary>換題、改名字或對齊進度</summary><div class="col"><button class="ink" data-a="names">改名字</button><button class="ink" data-a="reseat">換角色</button><p class="note">有人知道答案就換題，每支手機都要按。</p><button class="ink" data-a="skip">換一題</button><p class="note">輪數或題號和別人不同時，在這裡調整。</p><div class="row"><button class="ink" data-a="r-">輪數 −</button><button class="ink" data-a="r+">輪數 ＋</button></div><div class="row"><button class="ink" data-a="q-">題號 −</button><button class="ink" data-a="q+">題號 ＋</button></div><button data-a="quit">離開房間</button></div></details>${again()}</div>`},
+vote:()=>{const d=deal(s.round);return head()+`<div class="col">${termBox(card())}<h2>${s.seat===d.t?'誰是真話王？':'想想選了誰？'}</h2><p>${s.seat===d.t?'選好後大聲說出來。':'聽想想宣布，再點同一個人，分數才會一致。'}</p>${seats([...Array(N()).keys()].filter(i=>i!==d.t),'pick')}<button class="go" data-a="reveal" ${s.pick<0?'disabled':''}>揭曉答案</button><button data-a="back">再聽一下</button></div>`},
+result:()=>{const d=deal(s.round),c=card(),ok=s.pick===d.h,a=totals(),m=Math.max(1,...a),o=[...a.keys()].sort((x,y)=>a[y]-a[x]),lap=s.round%N()===0;
+return head()+`<div class="col">${termBox(c)}<div class="panel col"><h2>${ok?`猜對了，${nm(d.h)}說的是真話`:`被騙了，${nm(s.pick)}在唬爛`}</h2>${ok?'':`<p>真話王其實是${nm(d.h)}。</p>`}<p class="big">${c[2]}</p></div>
+<div class="panel col"><b>誰說出了暗號？點一下加 1 分</b><p>${[...a.keys()].filter(i=>i!==d.t).map(i=>`${nm(i)}「${W[d.w[i]]}」`).join('、')}</p>${seats([...a.keys()].filter(i=>i!==d.t),'said')}</div>
+<div class="panel col"><h2>${lap?'每個人都當過想想了':'目前分數'}</h2>${o.map(i=>`<div class="score">${chr(i)}<span>${nm(i)}</span><div><div class="bar" style="width:${a[i]/m*100}%"></div></div><b>${a[i]}</b></div>`).join('')}</div>
+<button class="go" data-a="next">${lap?'分數累計，再玩一圈':'下一輪'}，換${nm(deal(s.round+1).t)}當想想</button><button data-a="fix">選錯人了，重選</button>${again()}${lap?'<button data-a="quit">結束遊戲</button>':''}</div>`}};
+const draw=top=>{app.innerHTML=V[s.v]();save();connect();paint();if(room&&links.length&&!last.startsWith(ident()))beat();if(top)scrollTo(0,0)};
+const stop=()=>{clearInterval(tick);tick=0};
+const go=v=>{sure=false;s.v=v;show=false;msg='';stop();draw(true)};
+const enter=(c,names=[],v='seat')=>{s=fresh();s.code=c;s.names=names;try{location.hash='r'+c}catch{}go(v)};
+const turn=r=>{s.round=r;s.pick=-1;s.said=[];show=false;stop();left=180};
+const named=()=>{if(nick)return true;msg='先輸入你的名字。';draw(true);document.getElementById('nick').focus();return false};
+const A={
+ask(){sure=true;draw();app.querySelector('[data-a=again]').scrollIntoView({block:'center'})},nope(){sure=false;draw()},
+again(){newGame(s.g+1,s.q+1);go('play')},
+make(){if(!named())return;enter(String(SIZE)+String(Math.floor(Math.random()*1e4)).padStart(4,'0'),[])},
+names(){s.from=s.v;go('names')},named(){if(s.seat>=0&&nick&&online())s.names[s.seat]=nick;go(s.from)},
+load(){const o=parse(document.getElementById('paste').value);if(!o||!o.names.length)msg='看不懂這段邀請，請整段複製再貼一次。';else if(o.code!==s.code)msg='這是別的房間的邀請，房號不同。';else{s.names=o.names;msg='名字已更新'}draw()},
+join(){const o=parse(document.getElementById('code').value);if(o){pend=o.code;if(!named())return;pend='';enter(o.code,o.names)}else{msg='請輸入 5 位數房號（6 開頭），或貼上整段邀請。';draw();document.getElementById('code').focus()}},
+copy(){navigator.clipboard.writeText(invite()).then(()=>{msg='已複製';draw()},()=>{msg='無法複製，請直接告訴大家房號';draw()})},
+seat(i){sit(i);draw()},reseat(){go('seat')},
+here(i){s.here=s.here.includes(i)?s.here.filter(x=>x!==i):[...s.here,i];save();paint()},start(){go('play')},flip(){show=!show;draw()},
+timer(){if(tick)stop();else{if(!left)left=180;tick=setInterval(()=>{left--;const e=document.getElementById('clock');if(e)e.textContent=clock();if(left<=0){stop();draw()}},1000)}draw()},
+vote(){go('vote')},back(){go('play')},pick(i){s.pick=i;draw()},
+reveal(){s.said=[];s.hist[s.round]={pick:s.pick,said:[]};go('result')},
+said(i){s.said=s.said.includes(i)?s.said.filter(x=>x!==i):[...s.said,i];s.hist[s.round].said=s.said;draw()},
+fix(){delete s.hist[s.round];go('vote')},
+next(){turn(s.round+1);s.q++;go('play')},
+skip(){s.q++;show=false;draw(true)},
+'r-'(){turn(Math.max(1,s.round-1));draw(true)},'r+'(){turn(s.round+1);draw(true)},
+'q-'(){s.q=Math.max(0,s.q-1);show=false;draw(true)},'q+'(){s.q++;show=false;draw(true)},
+quit(){s=fresh();try{location.hash=''}catch{}go('home')}};
+app.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(b)A[b.dataset.a](+b.dataset.i)});
+if(LIVE){addEventListener('pagehide',()=>beat(true));addEventListener('pageshow',()=>beat());document.addEventListener('visibilitychange',()=>{if(!document.hidden){beat();paint()}})}
+app.addEventListener('input',e=>{if(e.target.id==='nick')return setNick(e.target.value);if(e.target.id==='code'){pend=e.target.value;return}const i=e.target.dataset.n;if(i!==undefined){s.names[+i]=clean(e.target.value);save()}});
+app.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='code')A.join()});
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&V[o.v]&&(o.v==='home'||good(o.code)))s={...fresh(),...o}}catch{}
+const h=location.hash.slice(2);
+if(good(h)&&h!==s.code){if(nick)enter(h);else{s=fresh();pend=h;msg='輸入名字，再按下面的加入。';draw()}}else draw();
+}</script></body></html>
