@@ -109,7 +109,9 @@ const W=['我阿嬤','星期三','三公分','潮濕','教育部','半夜','對�
 const GROUP=[['動物','海洋'],['物品','工具','服飾','建築','庭園','樂器'],['食物','香料','飲料'],['社會','心理','管理','網路','哲學'],['科學','數學'],['詞語'],['歷史']];
 const rng=t=>{let h=2166136261;for(const c of t)h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h=h+0x6D2B79F5|0;let x=Math.imul(h^h>>>15,1|h);x=x+Math.imul(x^x>>>7,61|x)^x;return((x^x>>>14)>>>0)/4294967296}};
 const shuf=(n,t)=>{const a=[...Array(n).keys()],r=rng(t);for(let i=n-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const KEY='yibenzhengjing-v2',VER=10,SITE='https://yuchiasponge-ux.github.io/Game/',app=document.getElementById('app');
+const KEY='yibenzhengjing-v2',SITE='https://yuchiasponge-ux.github.io/Game/',app=document.getElementById('app');
+// 版本號兩種寫法都要留著並一起改，舊版手機靠它判斷要不要更新：VER=11,
+const VER=11;
 const $=i=>document.getElementById(i);
 const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const clean=x=>[...String(x).replace(/[\n\r]/g,'').trim()].slice(0,8).join('');
@@ -118,7 +120,7 @@ const get=(k,d)=>{try{return localStorage.getItem(k)??d}catch{return d}},put2=(k
 // 在 Claude 裡預覽時不能連線，只有自己的網址可以
 const LIVE=typeof window!=='undefined'&&!window.claude&&!/claude/.test(location.hostname);
 // 每次改版 VER 加 1：舊版手機打開或切回來時會自動換新
-const upgrade=async()=>{try{const x=await(await fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'})).text(),v=+(x.match(/VER=(\d+),/)||[])[1];if(v>VER&&new URLSearchParams(location.search).get('v')!==String(v))location.replace(location.pathname+'?v='+v+location.hash)}catch{}};
+const upgrade=async()=>{try{const x=await(await fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'})).text(),v=+(x.match(/const VER=(\d+);/)||[])[1];if(v>VER&&new URLSearchParams(location.search).get('v')!==String(v))location.replace(location.pathname+'?v='+v+location.hash)}catch{}};
 let me='';try{me=sessionStorage.getItem('yb-id')||''}catch{}
 me=me||get('yb-id','')||newId();put2('yb-id',me);try{sessionStorage.setItem('yb-id',me)}catch{}
 let nick=get('yb-nick',''),pend='',msg='';
