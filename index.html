@@ -104,14 +104,13 @@ const Q=[
 ['跳舞瘟疫','歷史','1518 年史特拉斯堡有許多人停不下來地跳舞，持續數週，原因至今沒有定論。'],
 ['波士頓糖蜜災難','歷史','1919 年一座巨大的糖蜜儲存槽破裂，糖蜜形成大浪沖過街道，造成 21 人死亡。'],
 ['倫敦啤酒洪水','歷史','1814 年一間釀酒廠的大桶爆裂，大量啤酒湧進街道，沖毀民宅。']];
-const W=['我阿嬤','星期三','三公分','潮濕','教育部','半夜','對面鄰居','有點鹹','國小課本','塑膠袋','南半球','不含稅','左邊那個','老師傅','微微發光','退休','捷運站','過敏','十七世紀','紀錄片','冰箱','順時針','考古隊','比較胖','橡皮筋','保存期限','雙胞胎','農曆','專利','打噴嚏'];
 // 每題公布三個類別：一真兩假，順序打亂。同組的類別太像，不會一起出現
 const GROUP=[['動物','海洋'],['物品','工具','服飾','建築','庭園','樂器'],['食物','香料','飲料'],['社會','心理','管理','網路','哲學'],['科學','數學'],['詞語'],['歷史']];
 const rng=t=>{let h=2166136261;for(const c of t)h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h=h+0x6D2B79F5|0;let x=Math.imul(h^h>>>15,1|h);x=x+Math.imul(x^x>>>7,61|x)^x;return((x^x>>>14)>>>0)/4294967296}};
 const shuf=(n,t)=>{const a=[...Array(n).keys()],r=rng(t);for(let i=n-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const KEY='yibenzhengjing-v2',SITE='https://yuchiasponge-ux.github.io/Game/',app=document.getElementById('app');
-// 版本號兩種寫法都要留著並一起改，舊版手機靠它判斷要不要更新：VER=11,
-const VER=11;
+// 版本號兩種寫法都要留著並一起改，舊版手機靠它判斷要不要更新：VER=12,
+const VER=12;
 const $=i=>document.getElementById(i);
 const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const clean=x=>[...String(x).replace(/[\n\r]/g,'').trim()].slice(0,8).join('');
@@ -137,10 +136,10 @@ const valid=x=>x&&int(x.full,1,1e6)&&int(x.rev,1,1e9)&&str(x.by,12)&&str(x.host,
 const newer=(a,b)=>!b||a.full>b.full||a.full===b.full&&(a.rev>b.rev||a.rev===b.rev&&a.by<b.by);
 const N=()=>S.P.length,seat=()=>S.P.findIndex(p=>p.id===me),isHost=()=>S&&S.host===me;
 const nm=i=>esc(S.P[i].n);
-const deal=r=>{const n=N(),t=(Math.floor(rng(S.sd+'start')()*n)+r-1)%n,o=[...Array(n).keys()].filter(i=>i!==t);return{t,h:o[Math.floor(rng(S.sd+'r'+r)()*o.length)],w:shuf(W.length,S.sd+'w'+r)}};
+const deal=r=>{const n=N(),t=(Math.floor(rng(S.sd+'start')()*n)+r-1)%n,o=[...Array(n).keys()].filter(i=>i!==t);return{t,h:o[Math.floor(rng(S.sd+'r'+r)()*o.length)]}};
 const card=()=>Q[shuf(Q.length,S.dk)[S.q%Q.length]];
 const cats=()=>{const c=card(),k=S.dk+'c'+c[0],others=GROUP.filter(g=>!g.includes(c[1])),o=shuf(others.length,k).slice(0,2).map((x,n)=>{const g=others[x];return g[Math.floor(rng(k+n)()*g.length)]}),all=[c[1],...o];return shuf(3,k+'o').map(x=>all[x])};
-const points=r=>{const a=Array(N()).fill(0),x=S.hist[r-1];if(!x)return a;const d=deal(r);if(x.p===d.h){a[d.t]+=2;a[d.h]+=2}else a[x.p]+=3;x.s.forEach(i=>a[i]++);return a};
+const points=r=>{const a=Array(N()).fill(0),x=S.hist[r-1];if(!x)return a;const d=deal(r);if(x.p===d.h){a[d.t]+=2;a[d.h]+=2}else a[x.p]+=3;return a};
 const totals=()=>S.hist.reduce((a,_,i)=>points(i+1).map((x,k)=>x+a[k]),Array(N()).fill(0));
 
 /* 連線 */
@@ -181,7 +180,7 @@ const tickUI=()=>{if(L.v!=='room')return;const k=JSON.stringify([!!S,online(),Da
 const face=i=>i<9?chr(i):chr(i%9).replace('<svg ',`<svg style="filter:hue-rotate(${i<18?140:250}deg)" `);
 const btn=(a,t,c='ink',x='')=>`<button class="${c}" data-a="${a}" ${x}>${t}</button>`;
 const grid=(ids,a,on,ro)=>`<div class="seats">${ids.map(i=>`<button data-a="${a}" data-i="${i}" aria-pressed="${on(i)}" ${ro?'disabled':''}>${face(i)}${nm(i)}</button>`).join('')}</div>`;
-const RULES=`<details class="panel"><summary>怎麼玩</summary><ol><li>至少 3 人，每人一支手機，面對面或開語音都行。一人開房，其他人用連結或房號加入。</li><li>房主決定總共玩幾輪，人到齊就開始。</li><li>每輪換一個人當「想想」。其他人之中只有一位「真話王」看得到答案，其餘都是「唬爛客」，要現場掰一個解釋。</li><li>每題列出三個可能的類別，只有一個是真的，唬爛客可以挑一個方向掰。</li><li>想想聽完可以追問，再選出誰是真話王。分數會自動算好，同步到每支手機。</li><li>每位講者都有一個暗號詞，自然地說出口就加 1 分。</li></ol><p class="note">猜對：想想和真話王各得 2 分。猜錯：被選中的唬爛客得 3 分。</p></details>`;
+const RULES=`<details class="panel"><summary>怎麼玩</summary><ol><li>至少 3 人，每人一支手機，面對面或開語音都行。一人開房，其他人用連結或房號加入。</li><li>房主決定總共玩幾輪，人到齊就開始。</li><li>每輪換一個人當「想想」。其他人之中只有一位「真話王」看得到答案，其餘都是「唬爛客」，要現場掰一個解釋。</li><li>每題列出三個可能的類別，只有一個是真的，唬爛客可以挑一個方向掰。</li><li>想想聽完可以追問，再選出誰是真話王。分數會自動算好，同步到每支手機。</li></ol><p class="note">猜對：想想和真話王各得 2 分。猜錯：被選中的唬爛客得 3 分。</p></details>`;
 const head=()=>`<div class="top"><span>房號 ${L.code}</span><span>第 ${S.r} / ${S.rounds} 輪</span>${seat()<0?'':face(seat())}</div>`;
 const termBox=()=>{const c=card();return`<div class="stage"><p class="term">${c[0]}</p>${S.phase==='result'?`<p class="cat">類別：${c[1]}</p>`:`<p class="cat">可能的類別，只有一個是真的</p><ul class="cats">${cats().map(x=>`<li>${x}</li>`).join('')}</ul>`}</div>`};
 const ASK={again:['重新玩一局？','同一批人再玩，分數歸零，題目和身分都換新。','確定，重新玩'],lobby:['回到大廳？','這局會結束，分數歸零。大家留在房間，可以等新朋友加入、改輪數。','確定，回大廳'],full:['完全重新開始？','所有人都會離開房間，分數和設定全部清掉，每個人都要重新按「加入」。房號不變。','確定，全部重來'],quit:['離開房間？','你會回到首頁，其他人可以繼續玩。','確定離開']};
@@ -201,11 +200,10 @@ play:()=>{const d=deal(S.r),c=card(),i=seat();let b;
 if(voting)b=`<h2>${i===d.t?'誰是真話王？':`${nm(d.t)}選了誰？`}</h2>${grid([...Array(N()).keys()].filter(x=>x!==d.t),'pick',x=>x===pick)}${btn('reveal','揭曉答案','go',pick<0?'disabled':'')}<button data-a="unvote">再聽一下</button>`;
 else if(i===d.t)b=`<div class="panel col"><h2>這輪你是想想</h2><p>請每位講者輪流解釋這個詞，再盡量追問。真話王只有一個。</p><div class="row"><span class="clock" id="clock">${clock()}</span>${btn('timer',tick?'暫停':'開始計時')}</div></div>${btn('vote','我要選人了','go')}`;
 else if(!show)b=`<div class="panel col"><h2>這輪的想想是${nm(d.t)}</h2><p>先確定旁邊沒人偷看，再翻開你的身分。</p>${btn('flip','看我的身分')}</div>`;
-else b=`<div class="panel col"><h2>${i===d.h?'你是真話王':'你是唬爛客'}</h2>${i===d.h?`<p>真正的類別：<b>${c[1]}</b></p><p class="big">${c[2]}</p><p>用自己的話講，讓想想相信你。</p>`:`<p class="big">你不知道答案，掰一個吧。</p><p>從上面三個類別挑一個方向來掰，連你也不知道哪個是真的。盡量選和別人不同的，細節越具體越像真的。</p>`}<p>暗號：<b class="big">${W[d.w[i]]}</b><br>想辦法自然地說出這個詞。</p>${btn('flip','蓋起來')}</div>`;
+else b=`<div class="panel col"><h2>${i===d.h?'你是真話王':'你是唬爛客'}</h2>${i===d.h?`<p>真正的類別：<b>${c[1]}</b></p><p class="big">${c[2]}</p><p>用自己的話講，讓想想相信你。</p>`:`<p class="big">你不知道答案，掰一個吧。</p><p>從上面三個類別挑一個方向來掰，連你也不知道哪個是真的。盡量選和別人不同的，細節越具體越像真的。</p>`}${btn('flip','蓋起來')}</div>`;
 return head()+termBox()+b+(i!==d.t&&!voting?'<p>想想選好後，畫面會自動公布答案。</p>':'')+`<div class="panel">${people()}</div>`+orphan()+tools()},
-result:()=>{const d=deal(S.r),x=S.hist[S.r-1],ok=x.p===d.h,boss=isHost()||seat()===d.t,sp=[...Array(N()).keys()].filter(i=>i!==d.t),lastR=S.r>=S.rounds;
+result:()=>{const d=deal(S.r),x=S.hist[S.r-1],ok=x.p===d.h,boss=isHost()||seat()===d.t,lastR=S.r>=S.rounds;
 return head()+termBox()+`<div class="panel col"><h2>${ok?`猜對了，${nm(d.h)}說的是真話`:`被騙了，${nm(x.p)}在唬爛`}</h2>${ok?'':`<p>真話王其實是${nm(d.h)}。</p>`}<p class="big">${card()[2]}</p></div>
-<div class="panel col"><b>${boss?'誰說出了暗號？點一下加 1 分':'暗號加分，由想想或房主點選'}</b><p>${sp.map(i=>`${nm(i)}「${W[d.w[i]]}」`).join('、')}</p>${grid(sp,'said',i=>x.s.includes(i),!boss)}</div>
 <div class="panel col"><h2>目前分數</h2>${board()}</div>${boss?btn('next',lastR?'看最後結果':`下一輪，換${nm(deal(S.r+1).t)}當想想`,'go')+`<button data-a="fix">選錯人了，重選</button>`:`<p>等想想或房主按${lastR?'「看最後結果」':'「下一輪」'}。</p>`}${orphan()}${tools()}`},
 end:()=>{const a=totals(),m=Math.max(...a),w=[...a.keys()].filter(i=>a[i]===m);
 return`<div class="stage win"><div>${w.map(face).join('')}</div><h2>${w.map(nm).join('、')}${w.length>1?'並列冠軍':'是冠軍'}</h2><p>${S.rounds} 輪結束，拿下 ${m} 分</p></div><div class="panel col"><h2>最後分數</h2>${board()}</div>${sure?ask(sure):isHost()?btn('again','同一批人再玩一局','go')+btn('lobby','回大廳（加人或改輪數）')+btn('full','完全重新開始')+'<button data-a="quit">離開房間</button>':'<p>等房主決定要不要再玩一局。</p><button data-a="quit">離開房間</button>'}${orphan()}`}};
@@ -237,8 +235,7 @@ copy(){navigator.clipboard.writeText(`來玩《一本正經》！打開連結、
 less(){edit(x=>{x.rounds=rounds()-1})},more(){edit(x=>{x.rounds=rounds()+1})},auto(){edit(x=>{x.rounds=0})},
 start(){if(roster().length<MIN)return draw();edit(x=>{deal0(x);if(!x.rounds)x.rounds=x.P.length})},
 flip(){show=!show;draw()},vote(){voting=true;open=false;draw(true)},unvote(){voting=false;pick=-1;draw()},pick(i){pick=i;draw()},
-reveal(){const p=pick;edit(x=>{x.hist=x.hist.slice(0,x.r-1);x.hist.push({p,s:[]});x.phase='result'})},
-said(i){edit(x=>{const h=x.hist[x.r-1];h.s=h.s.includes(i)?h.s.filter(k=>k!==i):[...h.s,i]})},
+reveal(){const p=pick;edit(x=>{x.hist=x.hist.slice(0,x.r-1);x.hist.push({p,s:[]})/* s 是舊版的暗號加分，留空給版本 11 相容 */;x.phase='result'})},
 fix(){edit(x=>{x.hist.pop();x.phase='play'})},
 next(){edit(x=>{if(x.r>=x.rounds)x.phase='end';else{x.r++;x.q++;x.phase='play'}})},
 skip(){edit(x=>{x.q++})},take(){edit(x=>{x.host=me})},claim(i){edit(x=>{x.P[i].id=me;if(nick)x.P[i].n=nick})},
